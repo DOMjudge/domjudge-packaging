@@ -131,7 +131,7 @@ while true; do
     if echo "$LOGS" | grep -q "No submissions in queue (for endpoint default), waiting..."; then
         break
     fi
-    if [ "$CNTR" -eq 18 ]; then
+    if [ "$CNTR" -eq 36 ]; then
         exit 1
     fi
     sleep 10
