@@ -26,6 +26,9 @@ jobs:
   pr-domjudge:
     name: PR DOMjudge docker image(s)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+       release: [snapshot, release]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -64,7 +67,11 @@ jobs:
         run: |
           GHR=${{ github.ref }}
           GHA=${{ github.actor }}
-          echo "PR_TAG=${GHR///}${GHA//[\]\[]/}" >> $GITHUB_ENV
+          if [ "${{ matrix.release }}" = "snapshot" ]; then
+            echo "PR_TAG=${GHR///}${GHA//[\]\[]/}-bleeding" >> $GITHUB_ENV
+          else
+            echo "PR_TAG=${GHR///}${GHA//[\]\[]/}" >> $GITHUB_ENV
+          fi
 
       - name: If needed overwrite the DOMJUDGE_VERSION for this run
         if: steps.filter.outputs.should_run == 'true'
@@ -83,17 +90,28 @@ jobs:
       - name: Build the container
         if: steps.filter.outputs.should_run == 'true'
         run: |
-          cd docker
-          ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
-          cd ../docker-chroot
-          ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+          if [ "${{ matrix.release }}" = "snapshot" ]; then
+            cd docker
+            ./build.sh "bleeding-pr" "${GITHUB_REPOSITORY_OWNER@L}" https://www.domjudge.org/snapshot/domjudge-snapshot-$(date "+%Y%m%d").tar.gz
+            cd ../docker-chroot
+            ./build.sh "bleeding-pr" "${GITHUB_REPOSITORY_OWNER@L}" https://www.domjudge.org/snapshot/domjudge-snapshot-$(date "+%Y%m%d").tar.gz
+          else
+            cd docker
+            ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+            cd ../docker-chroot
+            ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+          fi
 
       - name: Build and push
         if: steps.filter.outputs.should_run == 'true'
         run: |
           for IMG in domserver judgehost default-judgehost-chroot icpc-judgehost-chroot full-judgehost-chroot; do
             echo "::group::${IMG}"
-            IMAGE_NAME="${GITHUB_REPOSITORY_OWNER@L}/${IMG}:${{ env.DOMJUDGE_VERSION }}"
+            if [ "${{ matrix.release }}" = "snapshot" ]; then
+              IMAGE_NAME="${GITHUB_REPOSITORY_OWNER@L}/${IMG}:bleeding-pr"
+            else
+              IMAGE_NAME="${GITHUB_REPOSITORY_OWNER@L}/${IMG}:${{ env.DOMJUDGE_VERSION }}"
+            fi
             docker image tag "$IMAGE_NAME" ghcr.io/${GITHUB_REPOSITORY_OWNER@L}/$IMG:${{ env.PR_TAG }}
             docker image tag "$IMAGE_NAME" ${GITHUB_REPOSITORY_OWNER@L}/$IMG:${{ env.PR_TAG }}
             docker push ghcr.io/${GITHUB_REPOSITORY_OWNER@L}/$IMG:${{ env.PR_TAG }} || true
@@ -105,7 +123,12 @@ jobs:
 
       - name: Check the created domserver/judgehost containers
         if: steps.filter.outputs.should_run == 'true'
-        run: .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L}
+        run: |
+          if [ "${{ matrix.release }}" = "snapshot" ]; then
+            .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L} 35
+          else
+            .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L} 27
+          fi
 
       - name: Collect docker logs on failure
         if: ${{ !cancelled() }}
@@ -117,5 +140,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: Logs
+          name: Logs-${{ matrix.snapshot }}
           path: /tmp/docker-logs

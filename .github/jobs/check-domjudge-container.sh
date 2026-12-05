@@ -3,8 +3,8 @@
 # This script is only relevant for within the CI, it tests the newly created domserver container
 # Usage: $0 [options]... [command]
 
-if [ $# -ne 2 ]; then
-    echo "Usage: $0 <DOMJUDGE_VERSION> <ORGANIZATION>"
+if [ $# -ne 3 ]; then
+    echo "Usage: $0 <DOMJUDGE_VERSION> <ORGANIZATION> <EXPECTED_NUMBER_JUDGEMENTS>"
     exit 1
 fi
 
@@ -19,6 +19,7 @@ MYSQL_DATABASE=domjudge
 DJ_DB_BARE=1
 DOMJUDGE_VERSION="$1"
 REPOSITORY_ORGANIZATION="$2"
+EXPECTED_NUMBER_JUDGEMENTS="$3"
 
 set -eux
 
@@ -144,7 +145,7 @@ docker logs --since "0" "$DOCKER_JUDGEHOST" > /tmp/docker-logs/judgehost_log 2> 
 # Verify that judging worked
 JUDGEMENT_URL="http://localhost:12345/base/api/v4/contests/demo/judgements?result=CORRECT"
 NUMBER_JUDGEMENTS=$(curl -u "admin:${PASS_ADMIN}" "$JUDGEMENT_URL" | jq length)
-if [ "$NUMBER_JUDGEMENTS" -ne "27" ]; then
+if [ "$NUMBER_JUDGEMENTS" -ne "$EXPECTED_NUMBER_JUDGEMENTS" ]; then
   exit 1
 fi
 
