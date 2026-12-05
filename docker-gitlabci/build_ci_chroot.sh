@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Explicit reload the mirror as some packages are missing in CI
+sudo apt-get update
+
 sudo apt-get install acl composer debootstrap g++ gcc libcgroup-dev lsof make \
                      mariadb-server nginx php php-bcmath php-cli php-curl \
                      php-fpm php-gd php-intl php-json php-mbstring php-mysql \

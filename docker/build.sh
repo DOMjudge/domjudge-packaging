@@ -2,9 +2,9 @@
 
 if [ "$#" -eq 0 ] || [ "$#" -gt 3 ]
 then
-	echo "Usage: $0 domjudge-version <namespace>"
+	echo "Usage: $0 domjudge-version <namespace> <tarball_url>"
 	echo "	For example: $0 5.3.0"
-	echo "	or: $0 5.3.0 otherNamespace"
+	echo "	or: $0 5.3.0 otherNamespace https://www.domjudge.org/snapshot/domjudge-snapshot-20111213.tar.gz"
 	exit 1
 fi
 

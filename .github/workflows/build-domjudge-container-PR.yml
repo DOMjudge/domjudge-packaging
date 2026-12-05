@@ -26,6 +26,9 @@ jobs:
   pr-domjudge:
     name: PR DOMjudge docker image(s)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+       snapshot: [true, false]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -34,7 +37,7 @@ jobs:
         id: filter
         uses: ./.github/actions/helper-detect-changed-files
         with:
-          trigger-files: "docker .github/workflows/build-domjudge-container-PR.yml .github/jobs/check-domjudge-container.sh"
+          trigger-files: "docker docker-chroot .github/workflows/build-domjudge-container-PR.yml .github/jobs/check-domjudge-container.sh"
 
       - name: Mark as skipped
         if: steps.filter.outputs.should_run == 'false'
@@ -64,7 +67,11 @@ jobs:
         run: |
           GHR=${{ github.ref }}
           GHA=${{ github.actor }}
-          echo "PR_TAG=${GHR///}${GHA//[\]\[]/}" >> $GITHUB_ENV
+          if [ "${{ matrix.snapshot }}" = "true" ]; then
+            echo "PR_TAG=${GHR///}${GHA//[\]\[]/}-bleeding" >> $GITHUB_ENV
+          else
+            echo "PR_TAG=${GHR///}${GHA//[\]\[]/}" >> $GITHUB_ENV
+          fi
 
       - name: If needed overwrite the DOMJUDGE_VERSION for this run
         if: steps.filter.outputs.should_run == 'true'
@@ -83,10 +90,17 @@ jobs:
       - name: Build the container
         if: steps.filter.outputs.should_run == 'true'
         run: |
-          cd docker
-          ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
-          cd ../docker-chroot
-          ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+          if [ ${{ matrix.snapshot }} = "true" ]; then
+            cd docker
+            ./build.sh "bleeding-pr" "${GITHUB_REPOSITORY_OWNER@L}" https://www.domjudge.org/snapshot/domjudge-snapshot-$(date "+%Y%m%d").tar.gz
+            cd ../docker-chroot
+            ./build.sh "bleeding-pr" "${GITHUB_REPOSITORY_OWNER@L}" https://www.domjudge.org/snapshot/domjudge-snapshot-$(date "+%Y%m%d").tar.gz
+          else
+            cd docker
+            ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+            cd ../docker-chroot
+            ./build.sh "${{ env.DOMJUDGE_VERSION }}" "${GITHUB_REPOSITORY_OWNER@L}"
+          fi
 
       - name: Build and push
         if: steps.filter.outputs.should_run == 'true'
@@ -117,5 +131,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: Logs
+          name: Logs-${{ matrix.snapshot }}
           path: /tmp/docker-logs
