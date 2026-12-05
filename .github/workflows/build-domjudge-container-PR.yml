@@ -67,7 +67,7 @@ jobs:
         run: |
           GHR=${{ github.ref }}
           GHA=${{ github.actor }}
-          if [ ${{ matrix.snapshot }} = "true" ]; then
+          if [ "${{ matrix.snapshot }}" = "true" ]; then
             echo "PR_TAG=${GHR///}${GHA//[\]\[]/}-bleeding" >> $GITHUB_ENV
           else
             echo "PR_TAG=${GHR///}${GHA//[\]\[]/}" >> $GITHUB_ENV
