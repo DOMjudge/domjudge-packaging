@@ -36,7 +36,7 @@ jobs:
           ./build.sh bleeding domjudge https://www.domjudge.org/snapshot/domjudge-snapshot-$(date "+%Y%m%d").tar.gz
 
       - name: Check the created domserver container
-        run: .github/jobs/check-domjudge-container.sh bleeding  "domjudge"
+        run: .github/jobs/check-domjudge-container.sh bleeding  "domjudge" "37"
 
       - name: Collect docker logs on failure
         if: ${{ !cancelled() }}
