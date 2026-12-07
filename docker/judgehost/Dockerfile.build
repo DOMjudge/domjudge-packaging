@@ -2,6 +2,7 @@ FROM ubuntu:24.04
 LABEL org.opencontainers.image.authors="DOMjudge team <team@domjudge.org>"
 
 ENV DEBIAN_FRONTEND=noninteractive
+ARG CHROOT_COMMAND="/scripts/chroot-and-tar.sh"
 
 # Set up user
 RUN useradd -m domjudge
@@ -27,5 +28,5 @@ ADD judgehost/build.sh /domjudge-src
 RUN /domjudge-src/build.sh
 
 # We need to mount proc, which is not possible in "docker build". Thus we need to run this when starting the container
-COPY ["judgehost/chroot-and-tar.sh", "/scripts/"]
+COPY ["judgehost/chroot-and-tar.sh", "judgehost/icpc-chroot-and-tar.sh", "/scripts/"]
 CMD ["/scripts/chroot-and-tar.sh"]
