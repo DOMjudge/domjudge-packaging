@@ -34,6 +34,8 @@ sed -ri -e "s/^upload_max_filesize.*/upload_max_filesize = 100M/" \
 	-e "s#^;date\.timezone.*#date.timezone = ${CONTAINER_TIMEZONE}#" \
 	 "$php_folder/fpm/php.ini"
 
+echo "mbstring.detect_order = ${MBSTRING_DETECT_ORDER}" > "$php_folder/fpm/conf.d/mbstring.ini"
+
 ln -s "/usr/sbin/php-fpm$php_version" "/usr/sbin/php-fpm"
 
 # Set up vhost

@@ -138,6 +138,7 @@ The following environment variables are supported by the `domserver` container:
 * `DJ_DB_INSTALL_BARE` (defaults to `0`): set to `1` to do a `bare-install` for the database instead of a normal `install`.
 * `FPM_MAX_CHILDREN` (defaults to `40`): the maximum number of PHP FPM children to spawn.
 * `FPM_MEMORY_LIMIT` (defaults to `2G`): the maximum memory PHP FPM children can use.
+* `MBSTRING_DETECT_ORDER` (defaults to `ASCII,UTF-8`): the preferred detection order of multibyte strings, e.g. in submissions.
 * `TRUSTED_PROXIES` (defaults to empty): The IP list of trusted proxy servers, separated by a comma(`,`).
 * `WEBAPP_BASEURL` (defaults to `/`): The Base Url of DOMserver. Such as `/domjudge`, You can access the DOMserver homepage via `http://localhost/domjudge`.
 
