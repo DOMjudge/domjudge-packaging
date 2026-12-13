@@ -127,7 +127,7 @@ jobs:
           if [ "${{ matrix.release }}" = "snapshot" ]; then
             .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L} 35
           else
-            .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L} 27
+            .github/jobs/check-domjudge-container.sh ${{ env.PR_TAG }} ${GITHUB_REPOSITORY_OWNER@L} 28
           fi
 
       - name: Collect docker logs on failure
