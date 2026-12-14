@@ -3,8 +3,10 @@ LABEL org.opencontainers.image.authors="DOMjudge team <team@domjudge.org>"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Set up user
-RUN useradd -m domjudge
+# Set up user. Keep the UID/GID fixed so it matches the runtime stage and the
+# ownership stored in the archives built here.
+RUN groupadd --gid 1001 domjudge \
+	&& useradd --uid 1001 --gid 1001 --create-home domjudge
 
 # Install required packages for build of judgehost
 RUN apt-get update \
