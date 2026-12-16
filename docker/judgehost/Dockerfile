@@ -10,8 +10,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
 	DOMJUDGE_CREATE_WRITABLE_TEMP_DIR=0 \
 	RUN_USER_UID_GID=62860
 
-# Set up user
-RUN useradd -m domjudge
+# Set up user. Keep the UID/GID fixed so host bind mounts and the ownership
+# stored in the build-stage archives stay stable.
+RUN groupadd --gid 1001 domjudge \
+	&& useradd --uid 1001 --gid 1001 --create-home domjudge
 
 # Install required packages for running of judgehost
 RUN apt-get update \
