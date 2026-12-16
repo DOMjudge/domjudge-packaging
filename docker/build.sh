@@ -65,7 +65,9 @@ section_end
 
 section_start "Build judgehost container (with intermediate image)"
 echo "[..] Building Docker image for judgehost using intermediate build image..."
-./build-judgehost.sh "${NAMESPACE}/judgehost:${VERSION}"
+for variant in "-icpc" ""; do
+  ./build-judgehost.sh "${NAMESPACE}/judgehost${variant}:${VERSION}" "${variant}"
+done
 echo "[ok] Done building Docker image for judgehost"
 section_end
 
@@ -76,5 +78,6 @@ echo "$ docker push ${NAMESPACE}/domserver:${VERSION} && docker push ${NAMESPACE
 echo "If this is the latest release, also run the following command:"
 echo "$ docker tag ${NAMESPACE}/domserver:${VERSION} ${NAMESPACE}/domserver:latest && \
 docker tag ${NAMESPACE}/judgehost:${VERSION} ${NAMESPACE}/judgehost:latest && \
+docker tag ${NAMESPACE}/judgehost-icpc:${VERSION} ${NAMESPACE}/judgehost-icpc:latest && \
 docker push ${NAMESPACE}/domserver:latest && docker push ${NAMESPACE}/judgehost:latest"
 section_end

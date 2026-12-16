@@ -1,13 +1,18 @@
 #!/bin/sh -eu
 
-if [ "$#" -ne 1 ]
+if [ "$#" -ne 2 ]
 then
-        echo "Usage $0 <docker tag>"
+        echo "Usage $0 <docker tag> <variant>"
 fi
 docker_tag="$1"
+docker_variant="$2"
 
 # Build the builder
-docker build -t "${docker_tag}-build" -f judgehost/Dockerfile.build .
+if [ "$docker_variant" = "" ]; then
+        docker build -t "${docker_tag}-build" -f judgehost/Dockerfile.build .
+else
+        docker build --build-arg CHROOT_COMMAND="/scripts/icpc-chroot-and-tar.sh" -t "${docker_tag}-build" -f judgehost/Dockerfile.build .
+fi
 
 # Build chroot
 builder_name=$(echo "${docker_tag}" | sed 's/[^a-zA-Z0-9_-]/-/g')
